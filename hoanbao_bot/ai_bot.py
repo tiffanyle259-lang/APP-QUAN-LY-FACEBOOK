@@ -30,7 +30,7 @@ class KetQuaBinhLuan(BaseModel):
 LUAT_BINH_LUAN = """
 
 NHIỆM VỤ HIỆN TẠI: phân loại một bình luận dưới bài đăng của Fanpage rồi soạn phản hồi.
-- hoi_san_pham, hoi_gia, muon_mua: tra_loi_cong_khai ngắn (1 câu, mời khách xem tin nhắn hoặc gọi Zalo 0976.884.341, không báo giá), và tin_nhan_rieng là câu trả lời đầy đủ theo các luật trên. hoi_gia và muon_mua thì chuyen_nhan_vien = true.
+- hoi_san_pham, hoi_gia, muon_mua: tra_loi_cong_khai ngắn (1 câu, mời khách xem tin nhắn hoặc gọi Zalo 0976.884.341, KHÔNG ghi giá công khai), và tin_nhan_rieng là câu trả lời đầy đủ theo các luật trên. tin_nhan_rieng có báo giá can 3kg đúng bảng giá. Chỉ muon_mua thì chuyen_nhan_vien = true.
 - khen: tra_loi_cong_khai là lời cảm ơn ngắn; không nhắn riêng.
 - spam_hoac_xau, khac: để trống cả hai, không phản hồi."""
 
