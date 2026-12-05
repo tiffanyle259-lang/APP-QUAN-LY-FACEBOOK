@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 from .duyet_bai import CHO_DUYET, DA_LEN_LICH, DUYET, doc_gio, doc_ngay
 from .ke_hoach import bo_dau
-from .kho_anh import FileMedia, chon_file, khop_ma, lech_noi_dung, ma_mo_rong
+from .kho_anh import FileMedia, chon_file, khop_ma, lech_noi_dung, ma_mo_rong, nhom_ung_dung
 
 
 def _file_day_du(drive, fid: str, cache: dict) -> FileMedia | None:
@@ -59,7 +59,7 @@ def chay(cfg, drive, sheet, kho, du_lieu, page, sua: bool, lap_ke_hoach, drive_i
         elif fm.la_video and not any(x in bo_dau(fm.nhom) for x in video_tu):
             sai.append((d, b, f"video ngoài thư mục được phép ({fm.ten}, thư mục {fm.nhom})"))
         elif lech_noi_dung(fm, d.noi_dung):
-            sai.append((d, b, f"sai nội dung: ảnh '{fm.ten}' nói về ứng dụng khác với chữ trong bài"))
+            sai.append((d, b, f"sai nội dung: ảnh '{fm.ten}' nói về {sorted(nhom_ung_dung(fm.ten))} nhưng bài nói về {sorted(nhom_ung_dung(d.noi_dung))}"))
         elif ma and khop_ma(fm, khac) and not khop_ma(fm, ma):
             sai.append((d, b, f"sai sản phẩm: bài {'/'.join(ma_goc)} nhưng file '{fm.ten}' (thư mục {fm.nhom}) của sản phẩm khác"))
     print(f"{len(sai)} bài chưa đăng gán sai ảnh/video{' (đang sửa)' if sua else ' (chỉ xem)'}.")
