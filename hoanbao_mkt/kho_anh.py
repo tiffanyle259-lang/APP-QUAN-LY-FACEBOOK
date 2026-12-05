@@ -44,14 +44,19 @@ def khop_ma(f: "FileMedia", ma_san_pham: list[str]) -> bool:
 
 # Nhóm ứng dụng/vật liệu (đã bỏ dấu): để ảnh khớp NỘI DUNG bài chứ không chỉ khớp mã sản phẩm.
 UNG_DUNG = {
-    "oto": ["o to", "oto", "xe hoi", "tran xe", "tran", "noi that xe", "xe tai", "o to"],
+    "oto": ["o to", "oto", "xe hoi", "tran xe", "tran", "noi that xe", "xe tai"],
     "laminate": ["laminate", "formica", "fomica"],
-    "bep": ["bep", "tu bep", "thi cong bep"],
-    "sofa": ["sofa", "nem", "mut", "ghe"],
-    "giay": ["giay", "de giay", "dep"],
-    "go": ["veneer", "mdf", "hdf", "go cong nghiep"],
-    "alu": ["alu", "bang hieu", "quang cao", "acrylic", "mica"],
+    "bep": ["bep", "tu bep", "thi cong bep", "lap tu"],
+    "sofa": ["sofa", "nem", "mut", "ghe", "mut xop", "boc"],
+    "giay": ["giay", "de giay", "dep", "da giay", "dan da", "vat lieu da", "tui da", "tui", "vali"],
+    "go": ["veneer", "mdf", "hdf", "go cong nghiep", "go", "op vach", "van go", "ep nhiet"],
+    "alu": ["alu", "bang hieu", "quang cao", "acrylic", "mica", "composite", "tam nhom"],
     "ngoai troi": ["ngoai troi", "cong trinh"],
+    "cach am nhiet": ["cach am", "cach nhiet", "tieu am", "bong nhom"],
+    "pvc": ["pvc", "cua chong chay", "ru lo"],
+    "co nhan tao": ["co nhan tao", "tham co"],
+    "cao su": ["cao su", "cao su cong nghiep"],
+    "carton": ["carton"],
 }
 
 
