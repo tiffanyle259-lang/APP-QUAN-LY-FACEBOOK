@@ -56,7 +56,20 @@ def du_lieu_cua_bai(bai: BaiKeHoach, du_lieu: DuLieuNen) -> str:
     return "\n".join(phan)
 
 
-def tao_yeu_cau(ds_bai: list[BaiKeHoach], du_lieu: DuLieuNen, bai_mau: list[str] | None = None) -> str:
+def _dong_anh(bai: BaiKeHoach, anh: dict | None) -> str:
+    """Ảnh/video đã được chọn TRƯỚC: bài phải viết đúng theo ảnh."""
+    ten, ung_dung = (anh or {}).get(bai.ma_bai, ("", []))
+    if not ten:
+        return f"Kèm {'video' if bai.uu_tien_video else 'ảnh'} lấy từ kho."
+    s = f"ẢNH/VIDEO ĐÃ CHỌN SẴN: \"{ten}\". Bài phải khớp đúng với ảnh/video này."
+    if ung_dung:
+        s += (f" Ảnh cho thấy ứng dụng/vật liệu: {', '.join(ung_dung)}. CHỈ viết về đúng ứng dụng/vật liệu này, "
+              "tuyệt đối không nhắc ứng dụng hay vật liệu khác (không liệt kê thêm ứng dụng khác).")
+    return s
+
+
+def tao_yeu_cau(ds_bai: list[BaiKeHoach], du_lieu: DuLieuNen, bai_mau: list[str] | None = None,
+                anh: dict[str, tuple[str, list[str]]] | None = None) -> str:
     mau = ""
     if bai_mau:
         mau = ("CÁC BÀI ĐÃ ĐẠT TƯƠNG TÁC CAO GẦN ĐÂY của chính Fanpage (chỉ để học giọng văn, cách mở bài và cách kết bằng câu hỏi; "
@@ -68,7 +81,7 @@ def tao_yeu_cau(ds_bai: list[BaiKeHoach], du_lieu: DuLieuNen, bai_mau: list[str]
         khoi.append(
             f"### BÀI {bai.ma_bai} ({k.ten_thu} {bai.ngay:%d/%m}, đăng {k.gio_dang})\n"
             f"Loại bài: {k.loai_bai}\nMục tiêu: {k.muc_tieu}\nGợi ý: {k.goi_y}\n"
-            f"Kèm {'video' if bai.uu_tien_video else 'ảnh'} lấy từ kho.\n"
+            f"{_dong_anh(bai, anh)}\n"
             f"DỮ LIỆU:\n{du_lieu_cua_bai(bai, du_lieu)}"
         )
     return mau + "Viết nội dung cho các bài sau, mỗi bài một mục, giữ nguyên ma_bai.\n\n" + "\n\n".join(khoi)
@@ -91,22 +104,22 @@ def so_lieu_la(noi_dung: str, nguon: str) -> list[str]:
 
 
 def viet_ca_tuan(ds_bai: list[BaiKeHoach], du_lieu: DuLieuNen, model: str, effort: str, moi_lan: int = 6,
-                 bai_mau: list[str] | None = None) -> dict[str, BaiViet]:
+                 bai_mau: list[str] | None = None, anh: dict | None = None) -> dict[str, BaiViet]:
     """Viết theo từng nhóm vài bài một lần gọi để không bị cắt giữa chừng khi tuần có nhiều bài."""
     ket_qua: dict[str, BaiViet] = {}
     for i in range(0, len(ds_bai), moi_lan):
-        ket_qua |= _viet_nhom(ds_bai[i:i + moi_lan], du_lieu, model, effort, bai_mau)
+        ket_qua |= _viet_nhom(ds_bai[i:i + moi_lan], du_lieu, model, effort, bai_mau, anh)
     return ket_qua
 
 
 def _viet_nhom(ds_bai: list[BaiKeHoach], du_lieu: DuLieuNen, model: str, effort: str,
-               bai_mau: list[str] | None = None) -> dict[str, BaiViet]:
+               bai_mau: list[str] | None = None, anh: dict | None = None) -> dict[str, BaiViet]:
     client = anthropic.Anthropic()
     phan_hoi = client.beta.messages.parse(
         model=model,
         max_tokens=16000,
         system=HUONG_DAN_HE_THONG,
-        messages=[{"role": "user", "content": tao_yeu_cau(ds_bai, du_lieu, bai_mau)}],
+        messages=[{"role": "user", "content": tao_yeu_cau(ds_bai, du_lieu, bai_mau, anh)}],
         output_format=BaiVietTuan,
         output_config={"effort": effort},
         # Nếu model chính từ chối, máy chủ tự chuyển sang model dự phòng.

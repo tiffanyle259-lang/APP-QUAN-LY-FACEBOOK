@@ -20,3 +20,14 @@ def test_ten_file_trung_tinh_van_dung_duoc():
     ds = [_f("1", "339_1200x1200_vuong.jpg")]
     m = chon_file(ds, [], False, set(), date(2026, 12, 5), 28, ma_bat_buoc=["339"], noi_dung=BAI)
     assert m.id == "1"
+
+
+def test_yeu_cau_ai_viet_theo_anh_da_chon():
+    from types import SimpleNamespace as N
+
+    from hoanbao_mkt.viet_bai import _dong_anh
+
+    b = N(ma_bai="x", uu_tien_video=False)
+    s = _dong_anh(b, {"x": ("keo phun dan tran o to 339.jpg", ["dán trần/nội thất ô tô"])})
+    assert "ĐÃ CHỌN SẴN" in s and "CHỈ viết về đúng ứng dụng" in s
+    assert "lấy từ kho" in _dong_anh(b, {})

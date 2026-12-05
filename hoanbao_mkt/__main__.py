@@ -29,7 +29,7 @@ from .cau_hinh import CauHinh, ThieuCauHinh
 from .du_lieu import DuLieuNen, doc_du_lieu, khung_phu
 from .duyet_bai import (CHO_DUYET, DA_LEN_LICH, DUYET, LOI, SheetDuyet, doc_gio, doc_ngay,
                         drive_id_tu_link)
-from .kho_anh import ma_mo_rong
+from .kho_anh import FileMedia, lech_noi_dung, ma_mo_rong
 from .ke_hoach import BaiKeHoach, lap_ke_hoach, thu_hai_tuan_sau
 
 
@@ -162,11 +162,29 @@ def tao_tuan(cfg: CauHinh, args) -> None:
         print("\n".join(hoc.tom_tat(ph)))
     except Exception as e:  # noqa: BLE001
         print(f"(Bỏ qua vòng học: {e})")
-    bai_viet = viet_ca_tuan(ds, du_lieu, cfg["ai"]["model"], cfg["ai"]["effort"], bai_mau=mau)
-
     hom_nay = datetime.now(cfg.mui_gio).date()
     da_chon: set[str] = set()
     dang_dung = {drive_id_tu_link(d.media) for d in sheet.doc_tat_ca() if d.media.strip() and d.trang_thai.strip() != "Bỏ"} - {None}
+    # ẢNH TRƯỚC, BÀI THEO ẢNH (sếp chốt 05/12): chọn ảnh/video theo sản phẩm + từ khóa kế hoạch, rồi bắt AI viết đúng theo ảnh đó.
+    from .kho_anh import nhom_ung_dung as _nhom
+    ung_dung_ten = {"oto": "dán trần/nội thất ô tô", "laminate": "dán laminate", "bep": "tủ bếp", "sofa": "sofa/nệm/mút xốp",
+                    "giay": "giày dép", "go": "gỗ/veneer", "alu": "bảng hiệu/tấm alu/acrylic", "ngoai troi": "công trình ngoài trời"}
+    chon_truoc: dict[str, FileMedia] = {}
+    anh_cho_ai: dict[str, tuple[str, list[str]]] = {}
+    for b in ds:
+        m = None
+        for tm in b.thu_muc:
+            m = chon_file(kho.file_trong(tm), b.tu_khoa_media, b.uu_tien_video, da_chon, hom_nay,
+                          cfg.get("khong_lap_lai_trong_ngay", 28), dang_dung,
+                          ma_mo_rong([sp.ma for sp in b.san_pham], cfg.get("ma_phu")), b.uu_tien_video)
+            if m:
+                break
+        if m:
+            da_chon.add(m.id)
+            chon_truoc[b.ma_bai] = m
+            anh_cho_ai[b.ma_bai] = (m.ten, [ung_dung_ten[g] for g in sorted(_nhom(m.ten))])
+    bai_viet = viet_ca_tuan(ds, du_lieu, cfg["ai"]["model"], cfg["ai"]["effort"], bai_mau=mau, anh=anh_cho_ai)
+
     dong_moi = []
     for b in ds:
         bv = bai_viet.get(b.ma_bai)
@@ -177,14 +195,16 @@ def tao_tuan(cfg: CauHinh, args) -> None:
         if la := so_lieu_la(bv.noi_dung, du_lieu_cua_bai(b, du_lieu)):
             canh_bao.append(f"Kiểm tra số liệu không có trong file: {', '.join(la)}")
 
-        media = None
-        for tm in b.thu_muc:
+        media = chon_truoc.get(b.ma_bai)
+        for tm in ([] if media else b.thu_muc):
             media = chon_file(kho.file_trong(tm), b.tu_khoa_media + bv.tu_khoa_media, b.uu_tien_video,
                               da_chon, hom_nay, cfg.get("khong_lap_lai_trong_ngay", 28), dang_dung,
                               ma_mo_rong([sp.ma for sp in b.san_pham], cfg.get("ma_phu")), b.uu_tien_video,
                               noi_dung=bv.noi_dung)
             if media:
                 break
+        if media and lech_noi_dung(media, bv.noi_dung):
+            canh_bao.append(f"Ảnh '{media.ten}' có vẻ khác ứng dụng trong bài, xem lại")
         if media:
             da_chon.add(media.id)
         else:
