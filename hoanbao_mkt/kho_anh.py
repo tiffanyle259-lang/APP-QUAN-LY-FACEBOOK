@@ -68,9 +68,14 @@ def nhom_ung_dung(van_ban: str) -> set[str]:
     return ra
 
 
+def chu_de_chinh(noi_dung: str) -> str:
+    """Phần mở đầu bài (tiêu đề và câu đầu) nói bài viết về ứng dụng nào; phần sau hay liệt kê nhiều ứng dụng."""
+    return (noi_dung or "").strip()[:260]
+
+
 def lech_noi_dung(f: "FileMedia", noi_dung: str) -> bool:
     """Tên file nói về ứng dụng khác hẳn nội dung bài (vd bài dán trần ô tô nhưng ảnh dán laminate làm bếp)."""
-    nb, nf = nhom_ung_dung(noi_dung), nhom_ung_dung(f.ten)
+    nb, nf = nhom_ung_dung(chu_de_chinh(noi_dung)), nhom_ung_dung(f.ten)
     return bool(nb and nf and not (nb & nf))
 
 
@@ -97,7 +102,7 @@ def chon_file(
 ) -> FileMedia | None:
     """Chấm điểm theo tên file khớp từ khóa, đúng loại (ảnh/video), lâu chưa dùng."""
     tu_khoa = [bo_dau(t) for t in tu_khoa if t.strip()]
-    nhom_bai = nhom_ung_dung(noi_dung)
+    nhom_bai = nhom_ung_dung(chu_de_chinh(noi_dung))
 
     def diem(f: FileMedia):
         ten = bo_dau(f"{f.ten} {f.nhom}")
