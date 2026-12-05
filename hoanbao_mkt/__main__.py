@@ -181,7 +181,8 @@ def tao_tuan(cfg: CauHinh, args) -> None:
         for tm in b.thu_muc:
             media = chon_file(kho.file_trong(tm), b.tu_khoa_media + bv.tu_khoa_media, b.uu_tien_video,
                               da_chon, hom_nay, cfg.get("khong_lap_lai_trong_ngay", 28), dang_dung,
-                              ma_mo_rong([sp.ma for sp in b.san_pham], cfg.get("ma_phu")), b.uu_tien_video)
+                              ma_mo_rong([sp.ma for sp in b.san_pham], cfg.get("ma_phu")), b.uu_tien_video,
+                              noi_dung=bv.noi_dung)
             if media:
                 break
         if media:
@@ -238,11 +239,13 @@ def gan_anh(cfg: CauHinh, args) -> None:
             media = None
             if d.ma_bai in doi_kho:
                 media = chon_file(kho.file_nguon_chung(), b.tu_khoa_media, b.uu_tien_video, da_chon, hom_nay,
-                                  cfg.get("khong_lap_lai_trong_ngay", 28), dang_dung, ma_mo_rong([sp.ma for sp in b.san_pham], cfg.get("ma_phu")), b.uu_tien_video)
+                                  cfg.get("khong_lap_lai_trong_ngay", 28), dang_dung, ma_mo_rong([sp.ma for sp in b.san_pham], cfg.get("ma_phu")), b.uu_tien_video,
+                                  noi_dung=d.noi_dung)
             else:
                 for tm in b.thu_muc:
                     media = chon_file(kho.file_trong(tm), b.tu_khoa_media, b.uu_tien_video, da_chon, hom_nay,
-                                      cfg.get("khong_lap_lai_trong_ngay", 28), dang_dung, ma_mo_rong([sp.ma for sp in b.san_pham], cfg.get("ma_phu")), b.uu_tien_video)
+                                      cfg.get("khong_lap_lai_trong_ngay", 28), dang_dung, ma_mo_rong([sp.ma for sp in b.san_pham], cfg.get("ma_phu")), b.uu_tien_video,
+                                  noi_dung=d.noi_dung)
                     if media:
                         break
             if not media:

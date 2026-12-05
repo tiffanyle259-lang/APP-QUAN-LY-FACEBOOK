@@ -42,6 +42,38 @@ def khop_ma(f: "FileMedia", ma_san_pham: list[str]) -> bool:
     return any(m in tu or (not m.isdigit() and m in gon) for m in ma)
 
 
+# Nhóm ứng dụng/vật liệu (đã bỏ dấu): để ảnh khớp NỘI DUNG bài chứ không chỉ khớp mã sản phẩm.
+UNG_DUNG = {
+    "oto": ["o to", "oto", "xe hoi", "tran xe", "tran", "noi that xe", "xe tai", "o to"],
+    "laminate": ["laminate", "formica", "fomica"],
+    "bep": ["bep", "tu bep", "thi cong bep"],
+    "sofa": ["sofa", "nem", "mut", "ghe"],
+    "giay": ["giay", "de giay", "dep"],
+    "go": ["veneer", "mdf", "hdf", "go cong nghiep"],
+    "alu": ["alu", "bang hieu", "quang cao", "acrylic", "mica"],
+    "ngoai troi": ["ngoai troi", "cong trinh"],
+}
+
+
+def nhom_ung_dung(van_ban: str) -> set[str]:
+    """Các nhóm ứng dụng được nhắc tới trong một đoạn chữ (nội dung bài hoặc tên file)."""
+    v = bo_dau(van_ban or "")
+    tu = set(v.split())
+    ra = set()
+    for nhom, cum in UNG_DUNG.items():
+        for c in cum:
+            if (c in tu) if " " not in c else (c in v):
+                ra.add(nhom)
+                break
+    return ra
+
+
+def lech_noi_dung(f: "FileMedia", noi_dung: str) -> bool:
+    """Tên file nói về ứng dụng khác hẳn nội dung bài (vd bài dán trần ô tô nhưng ảnh dán laminate làm bếp)."""
+    nb, nf = nhom_ung_dung(noi_dung), nhom_ung_dung(f.ten)
+    return bool(nb and nf and not (nb & nf))
+
+
 def ma_mo_rong(ma_san_pham: list[str], ma_phu: dict | None) -> list[str]:
     """Thêm tên gọi khác của sản phẩm (vd SUPERPRO còn gọi là SPRO, S-PRO) để khớp được tên file."""
     ra = list(ma_san_pham)
@@ -61,15 +93,18 @@ def chon_file(
     dang_dung: frozenset[str] | set[str] = frozenset(),
     ma_bat_buoc: list[str] | None = None,
     chi_video: bool = False,
+    noi_dung: str = "",
 ) -> FileMedia | None:
     """Chấm điểm theo tên file khớp từ khóa, đúng loại (ảnh/video), lâu chưa dùng."""
     tu_khoa = [bo_dau(t) for t in tu_khoa if t.strip()]
+    nhom_bai = nhom_ung_dung(noi_dung)
 
     def diem(f: FileMedia):
         ten = bo_dau(f"{f.ten} {f.nhom}")
         tu_ten = set(ten.split())
         khop = sum(1 for t in tu_khoa if t in tu_ten or (" " in t and t in ten))
         d = khop * 3
+        d += 12 * len(nhom_bai & nhom_ung_dung(f.ten))  # khớp ứng dụng ghi trong bài: quan trọng hơn ảnh lâu chưa dùng
         d += 5 if f.la_video == uu_tien_video else 0
         d += 4 if f.uu_tien and f.la_video and uu_tien_video else 0
         if f.lan_dung_cuoi and (hom_nay - f.lan_dung_cuoi).days < khong_lap_lai_trong_ngay:
@@ -91,6 +126,11 @@ def chon_file(
     con_lai = [f for f in ds if f.id not in da_chon and dung_san_pham(f) and (f.la_video or not chi_video)]
     if chi_video:
         con_lai = [f for f in con_lai if f.la_video]
+    if nhom_bai:  # bỏ file nói về ứng dụng khác hẳn bài, chỉ giữ lại nếu không còn file nào khác
+        hop = [f for f in con_lai if not lech_noi_dung(f, noi_dung)]
+        con_lai = hop or con_lai
+        khop_bai = [f for f in con_lai if nhom_bai & nhom_ung_dung(f.ten)]
+        con_lai = khop_bai or con_lai  # có file đúng ứng dụng thì chỉ chọn trong số đó (dù hơi lâu mới dùng lại)
 
     def tuoi(f):
         return f.id not in dang_dung and not (f.lan_dung_cuoi and (hom_nay - f.lan_dung_cuoi).days < khong_lap_lai_trong_ngay)
